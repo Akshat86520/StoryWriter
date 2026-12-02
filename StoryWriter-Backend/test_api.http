@@ -1,0 +1,11 @@
+### 🧠 Get all stories
+GET http://127.0.0.1:5000/stories
+
+### ➕ Add a new story
+POST http://127.0.0.1:5000/stories
+Content-Type: application/json
+
+{
+  "title": "The Hidden Temple",
+  "author": "Akshat"
+}

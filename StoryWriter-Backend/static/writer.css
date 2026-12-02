@@ -1,0 +1,125 @@
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #2f1d14;
+    font-family: "Georgia", serif;
+}
+
+/* Main parchment page */
+.page {
+    background-image: url("/static/images/parchment.jpeg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    width: 800px;
+    min-height: 90vh;
+    margin: 30px auto;
+    padding: 40px;
+
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+    border-radius: 10px;
+}
+
+/* Headings */
+h2, h3 {
+    text-align: center;
+    color: #4b2e1e;
+}
+
+/* Inputs & textarea (writing-on-paper feel) */
+input, textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #5a3a28;
+    font-size: 18px;
+    padding: 10px;
+    margin-bottom: 20px;
+    font-family: "Georgia", serif;
+    color: #3b1f0f;
+}
+
+textarea {
+    min-height: 220px;
+    resize: vertical;
+}
+
+/* Placeholder text */
+input::placeholder,
+textarea::placeholder {
+    color: #6b4a3a;
+}
+
+/* Buttons */
+button {
+    display: block;
+    margin: 10px auto 30px;
+    padding: 10px 30px;
+    font-size: 16px;
+    background-color: #6b4a3a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #4b2e1e;
+}
+
+/* Story cards */
+#storyList > div {
+    background: rgba(255, 255, 255, 0.6);
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+}
+
+#storyList h4 {
+    margin: 0 0 5px;
+    color: #3b1f0f;
+}
+
+#storyList p {
+    margin: 0 0 10px;
+}
+
+/* Language fonts */
+
+#content.en {
+    font-family: "Georgia", serif;
+}
+
+#content.hi {
+    font-family: "Noto Serif Devanagari", serif;
+}
+
+#content.fr {
+    font-family: "Georgia", serif;
+}
+
+#content.ja {
+    font-family: "Noto Serif JP", serif;
+}
+button {
+    display: block;
+    margin: 10px auto 30px;
+    padding: 10px 30px;
+    font-size: 16px;
+    background-color: #6b4a3a;
+    color: white;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #4b2e1e;
+}
+
+.generate-btn {
+    background-color: #2f1d14;
+    border: 2px solid #fff;
+}

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Story Writer</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/writer.css">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari&family=Noto+Serif+JP&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="page">
+        <h2>Write Your Story</h2>
+
+        <label for="language"><b>Select Writing Language:</b></label>
+        <select id="language" onchange="changeLanguage()">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="fr">French</option>
+            <option value="ja">Japanese</option>
+        </select>
+
+        <br><br>
+
+        <button onclick="translateStory()" style="margin-bottom:15px;">
+            Translate
+        </button>
+
+        <br>
+
+        <label for="mood"><b>Select Story Mood:</b></label><br>
+        <select id="mood" style="margin-bottom:10px;">
+            <option value="calm">Calm</option>
+            <option value="happy">Happy</option>
+            <option value="suspense">Suspense</option>
+            <option value="horror">Horror</option>
+        </select>
+
+        <br>
+
+        <button class="generate-btn" onclick="generateStory()" style="margin-bottom:10px;">
+            Generate Story
+        </button>
+
+        <button onclick="writerBlock()" style="margin-bottom:20px; background:#444; color:white;">
+            I’m Stuck 💡
+        </button>
+
+        <button onclick="checkCreativity()" style="margin-bottom:20px; background:#007bff; color:white;">
+            Check Creativity 📊
+        </button>
+
+        <input type="text" id="title" placeholder="Title">
+        <input type="text" id="author" placeholder="Author">
+
+        <textarea id="content" placeholder="The evening breeze whispered through the trees.">
+    </textarea>
+
+        <!-- ✅ Writer Block Result (NOW INSIDE .page) -->
+        <div id="writerBlockResult" style="margin-top:20px; padding:15px; background:#f5f5f5; border-radius:6px;">
+        </div>
+
+        <div id="creativityResult" style="margin-top:20px; padding:15px; background:#eaf4ff; border-radius:6px;">
+        </div>
+
+        <button onclick="addStory()">Add Story</button>
+
+        <button onclick="logout()" style="background:#8b0000; margin-top:10px;">
+            Logout
+        </button>
+
+        <h3>Your Stories</h3>
+        <div id="storyList"></div>
+    </div>
+
+    <script>
+
+        /* Login protection */
+        const userId = localStorage.getItem("user_id");
+        if (!userId) {
+            alert("Please login first");
+            window.location.href = "/";
+        }
+
+        window.addEventListener("load", () => {
+            document.getElementById("content").value = "";
+        });
+
+        /* Language switching */
+        function changeLanguage() {
+            const lang = document.getElementById("language").value;
+            const textarea = document.getElementById("content");
+
+            textarea.className = lang;
+
+            const placeholders = {
+                en: "The evening breeze whispered through the trees.",
+                hi: "पेड़ों के बीच शाम की हवा फुसफुसाई।",
+                fr: "La brise du soir murmura à travers les arbres.",
+                ja: "夕方のそよ風が木々の間をささやいた。"
+            };
+
+            textarea.placeholder = placeholders[lang];
+        }
+
+        /* Load stories */
+        function loadStories() {
+            fetch(`/stories?user_id=${userId}`)
+                .then(res => res.json())
+                .then(data => {
+                    const list = document.getElementById("storyList");
+                    list.innerHTML = "";
+
+                    data.forEach(story => {
+                        list.innerHTML += `
+                    <div>
+                        <h4>${story.title}</h4>
+                        <p>${story.content}</p>
+                        <button onclick="deleteStory(${story.id})">Delete</button>
+                    </div>
+                `;
+                    });
+                });
+        }
+
+        /* Add story */
+        function addStory() {
+            fetch("/stories", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    title: document.getElementById("title").value,
+                    author: document.getElementById("author").value,
+                    language: document.getElementById("language").value,
+                    content: document.getElementById("content").value,
+                    user_id: userId
+                })
+            }).then(() => loadStories());
+        }
+
+        /* Writer Block Feature */
+        function writerBlock() {
+            const content = document.getElementById("content").value.trim();
+            const mood = document.getElementById("mood").value;
+            const resultDiv = document.getElementById("writerBlockResult");
+
+            resultDiv.innerHTML = "<p>Generating ideas...</p>";
+
+            fetch("/writer-block", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    current_story: content
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        resultDiv.innerHTML = "<p style='color:red;'>Error generating ideas.</p>";
+                        return;
+                    }
+
+                    let html = "<h4>💡 Plot Twist Ideas:</h4><ul>";
+
+                    data.plot_twists.forEach(twist => {
+                        html += `
+                             <li>
+                                ${twist}
+                                  <br>
+                                  <button onclick="insertIdea('${twist.replace(/'/g, "\\'")}')"
+                                    style="margin-top:5px; font-size:12px;">
+                                    Use This Idea
+                                  </button>
+                             </li>
+                              `;
+                    });
+
+                    html += "</ul>";
+                    html += `<h4>⚔ Conflict:</h4><p>${data.conflict}</p>`;
+
+                    resultDiv.innerHTML = html;
+                })
+                .catch(err => {
+                    console.error(err);
+                    resultDiv.innerHTML = "<p style='color:red;'>Something went wrong.</p>";
+                });
+        }
+        // insert idea 
+        function insertIdea(text) {
+            const textarea = document.getElementById("content");
+
+            textarea.value += "\n\n" + text;
+
+            textarea.focus();
+        }
+
+        // check critivity 
+        function checkCreativity() {
+            const content = document.getElementById("content").value.trim();
+            const resultDiv = document.getElementById("creativityResult");
+
+            resultDiv.innerHTML = "<p>Analyzing creativity...</p>";
+
+            fetch("/creativity-score", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    story: content
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        resultDiv.innerHTML = "<p style='color:red;'>Error analyzing story.</p>";
+                        return;
+                    }
+
+                    let html = `<h4>📊 Creativity Score: ${data.score}/100</h4>`;
+
+                    if (data.feedback.length > 0) {
+                        html += "<ul>";
+                        data.feedback.forEach(item => {
+                            html += `<li>${item}</li>`;
+                        });
+                        html += "</ul>";
+                    } else {
+                        html += "<p>Great job! Very creative writing!</p>";
+                    }
+
+                    resultDiv.innerHTML = html;
+                })
+                .catch(err => {
+                    console.error(err);
+                    resultDiv.innerHTML = "<p style='color:red;'>Something went wrong.</p>";
+                });
+        }
+
+        /* Logout */
+        function logout() {
+            localStorage.removeItem("user_id");
+            window.location.href = "/";
+        }
+
+        /* Init */
+        loadStories();
+        changeLanguage();
+
+    </script>
+
+</body>
+
+</html>
